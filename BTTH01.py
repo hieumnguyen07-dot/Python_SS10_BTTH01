@@ -3,131 +3,110 @@ cart_items = [
     ["P002", "Op lung Silicon", 2, 150000]
 ]
 
-def format_currency(amount):
-    """Hàm bổ trợ định dạng tiền tệ Việt Nam Đồng (đ) có dấu phẩy phân tách"""
-    return f"{amount:,.0f}đ".replace(",", ".")
+while True:
+    print("\n==============================================")
+    print("         SHOPEE CART MANAGEMENT SYSTEM        ")
+    print("==============================================")
+    print("[1] Xem chi tiết giỏ hàng & Tính tổng tiền")
+    print("[2] Thêm sản phẩm mới / Cộng dồn số lượng")
+    print("[3] Cập nhật số lượng của một sản phẩm")
+    print("[4] Xóa sản phẩm khỏi giỏ hàng")
+    print("[5] Thoát chương trình")
+    print("==============================================")
 
-def display_cart():
-    """Chức năng 1: Xem chi tiết giỏ hàng & Tính tổng tiền"""
-    print("\n--- CHI TIẾT GIỎ HÀNG ---")
-    if not cart_items:
-        print("Giỏ hàng của bạn đang trống.")
-        return
+    try:
+        choice = int(input("Mời bạn chọn chức năng (1-5): "))
+    except ValueError:
+        print("Lỗi: Vui lòng nhập một số hợp lệ từ 1 đến 5!")
+        continue
 
-    header = f"{'STT':<4} | {'Mã SP':<6} | {'Tên Sản Phẩm':<25} | {'SL':<4} | {'Đơn Giá':<15} | {'Thành Tiền':<15}"
-    print(header)
-    print("-" * len(header))
-
-    total_quantity = 0
-    total_amount = 0
-
-    for index, item in enumerate(cart_items, start=1):
-        product_id, name, quantity, price = item
-        subtotal = quantity * price
+    if choice == 1:
+        print("\n--- CHI TIET GIO HANG ---")
+        print(f"{'STT':<4} | {'Mã SP':<6} | {'Tên Sản Phẩm':<22} | {'SL':<4} | {'Đơn Giá':<12} | {'Thành Tiền':<15}")
+        print("-" * 80)
         
-        total_quantity += quantity
-        total_amount += subtotal
-
-        price_str = format_currency(price)
-        subtotal_str = format_currency(subtotal)
-
-        print(f"{index:<4} | {product_id:<6} | {name:<25} | {quantity:<4} | {price_str:<15} | {subtotal_str:<15}")
-
-    print("-" * len(header))
-    print(f"⇒ Tổng số lượng sản phẩm trong giỏ: {total_quantity}")
-    print(f"⇒ TỔNG TIỀN THANH TOÁN: {format_currency(total_amount)}")
-
-def main():
-    while True:
-        print("\n==============================================")
-        print("         SHOPEE CART MANAGEMENT SYSTEM        ")
-        print("==============================================")
-        print("[1] Xem chi tiết giỏ hàng & Tính tổng tiền")
-        print("[2] Thêm sản phẩm mới / Cộng dồn số lượng")
-        print("[3] Cập nhật số lượng của một sản phẩm")
-        print("[4] Xóa sản phẩm khỏi giỏ hàng")
-        print("[5] Thoát chương trình")
-        print("==============================================")
+        tong_so_luong = 0
+        tong_tien = 0
         
-        choice = input("Mời bạn chọn chức năng (1-5): ").strip()
-
-        if choice == "1":
-            display_cart()
-
-        elif choice == "2":
-            print("\n--- THÊM SẢN PHẨM MỚI / CỘNG DỒN SỐ LƯỢNG ---")
-            product_id = input("Nhập mã sản phẩm: ").strip()
-            name = input("Nhập tên sản phẩm: ").strip()
+        for i, sp in enumerate(cart_items):
+            ma_sp, ten_sp, sl, don_gia = sp[0], sp[1], sp[2], sp[3]
+            thanh_tien = sl * don_gia
             
-            try:
-                quantity = int(input("Nhập số lượng: "))
-                price = int(input("Nhập đơn giá: "))
+            tong_so_luong += sl
+            tong_tien += thanh_tien
+            
+            print(f"{i+1:<4} | {ma_sp:<6} | {ten_sp:<22} | {sl:<4} | {don_gia:,.0f}đ{' ':>4}| {thanh_tien:,.0f}đ")
+        
+        print("-" * 80)
+        print(f"=> Tổng số lượng sản phẩm trong giỏ: {tong_so_luong}")
+        print(f"=> TỔNG TIỀN THANH TOÁN: {tong_tien:,.0f}đ")
+
+    elif choice == 2:
+        print("\n--- THÊM SẢN PHẨM MỚI ---")
+        ma_sp = input("Nhập Mã sản phẩm: ").strip()
+        ten_sp = input("Nhập Tên sản phẩm: ").strip()
+        
+        try:
+            so_luong = int(input("Nhập Số lượng: "))
+            don_gia = float(input("Nhập Đơn giá: "))
+            
+            if so_luong <= 0 or don_gia < 0:
+                print("Lỗi: Số lượng phải > 0 và Đơn giá phải >= 0!")
+            else:
+                found = False
+                for sp in cart_items:
+                    if sp[0] == ma_sp:
+                        sp[2] += so_luong
+                        found = True
+                        print(f"Đã cộng dồn thêm {so_luong} vào sản phẩm {ma_sp}.")
+                        break
                 
-                if quantity <= 0 or price < 0:
-                    print("Lỗi: Số lượng phải > 0 và đơn giá phải >= 0. Thao tác thất bại!")
-                    continue
-            except ValueError:
-                print("Lỗi: Số lượng và đơn giá phải nhập vào kiểu số nguyên!")
-                continue
+                if not found:
+                    cart_items.append([ma_sp, ten_sp, so_luong, don_gia])
+                    print(f"Đã thêm mới sản phẩm {ma_sp} vào giỏ hàng.")
+        except ValueError:
+            print("Lỗi: Số lượng và Đơn giá phải là số!")
 
-            is_exist = False
-            for item in cart_items:
-                if item[0].lower() == product_id.lower():
-                    item[2] += quantity
-                    print(f" Thống báo: Sản phẩm [{product_id}] đã tồn tại. Tự động cộng dồn thêm {quantity} sản phẩm.")
-                    is_exist = True
-                    break
-            
-            if not is_exist:
-                cart_items.append([product_id, name, quantity, price])
-                print(f" Thống báo: Đã thêm mới thành công sản phẩm [{product_id}] vào giỏ hàng.")
+    elif choice == 3:
+        print("\n--- CẬP NHẬT SỐ LƯỢNG ---")
+        ma_sp = input("Nhập Mã sản phẩm cần cập nhật: ").strip()
+        
+        try:
+            so_luong_moi = int(input("Nhập Số lượng mới: "))
+            if so_luong_moi <= 0:
+                print("Lỗi: Số lượng phải lớn hơn 0!")
+            else:
+                found = False
+                for sp in cart_items:
+                    if sp[0] == ma_sp:
+                        sp[2] = so_luong_moi
+                        found = True
+                        print(f"Đã cập nhật số lượng của {ma_sp} thành {so_luong_moi}.")
+                        break
+                
+                if not found:
+                    print("Lỗi: Mã sản phẩm không tồn tại trong giỏ hàng.")
+        except ValueError:
+            print("Lỗi: Số lượng phải là số nguyên!")
 
-        elif choice == "3":
-            print("\n--- CẬP NHẬT SỐ LƯỢNG SẢN PHẨM ---")
-            product_id = input("Nhập mã sản phẩm cần sửa: ").strip()
-            
-            try:
-                new_quantity = int(input("Nhập số lượng mới: "))
-                if new_quantity <= 0:
-                    print("Lỗi: Số lượng sản phẩm cập nhật phải lớn hơn 0!")
-                    continue
-            except ValueError:
-                print("Lỗi: Số lượng phải là số nguyên hợp lệ!")
-                continue
+    elif choice == 4:
+        print("\n--- XÓA SẢN PHẨM ---")
+        ma_sp = input("Nhập Mã sản phẩm cần xóa: ").strip()
+        
+        found = False
+        for i in range(len(cart_items)):
+            if cart_items[i][0] == ma_sp:
+                del cart_items[i]
+                found = True
+                print(f"Đã xóa hoàn toàn sản phẩm {ma_sp} khỏi giỏ hàng.")
+                break
+        
+        if not found:
+            print("Lỗi: Mã sản phẩm không tồn tại trong giỏ hàng.")
 
-            is_exist = False
-            for item in cart_items:
-                if item[0].lower() == product_id.lower():
-                    item[2] = new_quantity
-                    print(f" Cập nhật thành công số lượng mới cho sản phẩm [{product_id}].")
-                    is_exist = True
-                    break
-            
-            if not is_exist:
-                print("Lỗi: Mã sản phẩm không tồn tại trong giỏ hàng.")
-
-        elif choice == "4":
-            print("\n--- XÓA SẢN PHẨM KHỎI GIỎ HÀNG ---")
-            product_id = input("Nhập mã sản phẩm muốn xóa: ").strip()
-            
-            is_exist = False
-            for index, item in enumerate(cart_items):
-                if item[0].lower() == product_id.lower():
-                    deleted_item = cart_items.pop(index)
-                    print(f" Đã xóa hoàn toàn sản phẩm [{deleted_item[1]}] ra khỏi giỏ hàng.")
-                    is_exist = True
-                    break
-            
-            if not is_exist:
-                print("Lỗi: Mã sản phẩm không tồn tại trong giỏ hàng.")
-
-        elif choice == "5":
-            print("\n Cám ơn bạn đã sử dụng Shopee Cart Management CLI. Hẹn gặp lại!")
-            break
-
-        else:
-
-            print("Lỗi: Lựa chọn không hợp lệ! Vui lòng nhập số từ 1 đến 5.")
-
-if __name__ == "__main__":
-    main()
+    elif choice == 5:
+        print("\nĐang thoát chương trình... Cảm ơn bạn đã sử dụng Shopee Cart Management System!")
+        break
+        
+    else:
+        print("Lỗi: Lựa chọn không hợp lệ. Vui lòng chọn số từ 1 đến 5.")
